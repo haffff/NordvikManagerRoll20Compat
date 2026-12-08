@@ -21,6 +21,8 @@ The addon is listed in the NordvikManager addon registry as **Roll20 Compatibili
 
 The sheet becomes a new **Template**, owned by the GM, and you create character cards from it like any other template. Improvements to this addon's runtime reach already-imported sheets automatically. There's no need to import them again.
 
+The template's key is `roll20compat_<Key>`, so give the same sheet the same Key in every game: cards made from it keep that key, and a card exported to another game finds the sheet there. Importing a sheet twice in one game gives the second template `roll20compat_<Key>_2`. Sheets imported before 0.1.3 have no key: set it in the template's settings (Key), and the cards made from it pick it up.
+
 ## What works
 
 - Every `attr_*` field is stored as a property on the card, and changes sync to everyone viewing it.
@@ -45,8 +47,9 @@ The sheet becomes a new **Template**, owned by the GM, and you create character 
   - Target numbers (`5d6>4`) become success counting.
   - `k`/`d` become `kh`/`dl`.
   - Rerolls (`r`, `ro`), failure counting (`f`) and sorting are passed through unchanged.
-- **Roll20's Pictos icon font isn't available** (it's commercial). Its common icons are shown as similar Unicode symbols instead (check mark, plus, gear, info, pencil, …); less common ones show as the plain letter the sheet wrote. Icons a sheet draws through CSS (`::before`/`::after`) aren't reached that way; a per-sheet CSS patch can swap those, `patches/bladesinthedark.css` is an example.
+- **Roll20's Pictos icon font isn't available** (it's commercial). Its common icons are shown as similar Unicode symbols instead (check mark, plus, gear, info, pencil, …); less common ones show as the plain letter the sheet wrote. Icons a sheet draws through CSS (`::before`/`::after` with a Pictos `content`, like WFRP 4e's add and edit buttons) are swapped too. A per-sheet CSS patch can still draw an icon differently; `patches/bladesinthedark.css` is an example.
 - **Sheets imported before roll templates were stored** use Roll20's default template until you re-import them.
+- **Images from Roll20's storage need your OK.** Many sheets load their artwork (logos, backgrounds, borders) from `https://s3.amazonaws.com/files.d20.io/...`. Cards may only load from the hosts on the server's list, so add `https://s3.amazonaws.com` under Application Settings → Server → **Card sandbox** to see them (players see it after they reload the game). The same goes for any other image host a sheet uses: the GM is told when a card was blocked from one.
 
 ---
 

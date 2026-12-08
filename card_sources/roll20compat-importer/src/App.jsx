@@ -86,7 +86,10 @@ export const App = ({ Api }) => {
     const name = displayName.trim();
     const jobId = crypto.randomUUID().replace(/-/g, "");
 
-    Api.FireAction("roll20compat/create_imported_template", { name, jobId });
+    // The key makes the new Template "roll20compat_<key>" (the same sheet gets the
+    // same key in every game), so cards made from it find it again when exported to
+    // another game. Taken in this game (imported twice): "_2", "_3", ... is added.
+    Api.FireAction("roll20compat/create_imported_template", { name, jobId, key });
 
     const templateId = await pollResource(Api, `roll20compat_create_result_${jobId}`, { timeoutMs: 20000 });
     if (!templateId) {

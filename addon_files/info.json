@@ -3,13 +3,14 @@
     "key": "roll20compat",
     "name": "Roll20 Compatibility Layer",
     "description": "Import community Roll20 character sheets (Blades in the Dark, Fate Core, ...) as NordvikManager Templates via the Roll20 Sheet Importer",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "author": "haffff",
     "license": "MIT",
     "repositoryUrl": "https://github.com/haffff/NordvikManagerRoll20Compat",
     "network": {
         "hosts": [
-            "https://api.github.com"
+            "https://api.github.com",
+            "https://s3.amazonaws.com"
         ],
         "userHosts": "GitHub file links you enter"
     },

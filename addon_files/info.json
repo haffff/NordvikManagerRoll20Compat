@@ -9,7 +9,8 @@
     "repositoryUrl": "https://github.com/haffff/NordvikManagerRoll20Compat",
     "network": {
         "hosts": [
-            "https://api.github.com"
+            "https://api.github.com",
+            "https://s3.amazonaws.com"
         ],
         "userHosts": "GitHub file links you enter"
     },

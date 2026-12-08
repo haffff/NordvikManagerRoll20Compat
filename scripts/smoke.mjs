@@ -1067,6 +1067,22 @@ check(
   [null, null, null, null, null, null]
 );
 check("PictosLogic.mapText: a short run of known glyphs maps each one", PictosLogic.mapText("&_"), "+−");
+// Glyphs drawn with CSS content (WFRP 4e: .repcontrol_add:before { content: "&" }).
+check(
+  "PictosLogic.mapContent: a quoted content value of known glyphs (as declared or computed), else null",
+  ['"&"', "'p'", ' "y" ', '"Q"', "none", "normal", '"&"x', "", null].map(PictosLogic.mapContent),
+  ["+", "✎", "⚙", null, null, null, null, null, null]
+);
+check(
+  "PictosLogic.pseudoTargets: the parts of a selector list ending in ::before/::after, with the element selector they apply to",
+  PictosLogic.pseudoTargets(".sheet-wfrp-wrapper .repcontrol button.repcontrol_add:before, .a::after, .b, :is(.c, .d)::before, ::before"),
+  [
+    { base: ".sheet-wfrp-wrapper .repcontrol button.repcontrol_add", pseudo: "before" },
+    { base: ".a", pseudo: "after" },
+    { base: ":is(.c, .d)", pseudo: "before" },
+    { base: "*", pseudo: "before" },
+  ]
+);
 
 console.log(failures === 0 ? "\nAll smoke checks passed." : `\n${failures} smoke check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);

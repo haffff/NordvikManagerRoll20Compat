@@ -1008,6 +1008,32 @@ check(
   RollTemplateEngine.wrapInRoll20Message('<div class="sheet-rolltemplate-blades">x</div>'),
   '<div class="textchatcontainer"><div class="message rollresult" style="padding:5px 5px 4px 45px"><div class="sheet-rolltemplate-blades">x</div></div></div>'
 );
+check(
+  "RollTemplateEngine: wrapInRoll20Message with padded: false — the box without the padding, for templates that just sit inside it",
+  RollTemplateEngine.wrapInRoll20Message('<div class="sheet-rolltemplate-imtest">x</div>', { padded: false }),
+  '<div class="textchatcontainer"><div class="message rollresult" style="padding:0"><div class="sheet-rolltemplate-imtest">x</div></div></div>'
+);
+
+// Which templates are written to cancel Roll20's message padding (and so need it):
+// a negative LEFT margin in a rule of that template.
+{
+  const cancels = (css, name) => RollTemplateEngine.cancelsMessagePadding(css, name);
+  check("cancelsMessagePadding: Blades in the Dark's .sheet-holder (margin: 0 -5px -4px -45px)",
+    cancels(".sheet-rolltemplate-bitd .sheet-holder { margin: 0 -5px -4px -45px; }", "bitd"), true);
+  check("cancelsMessagePadding: margin-left: -45px",
+    cancels(".sheet-rolltemplate-x > div { color: red; margin-left: -45px }", "x"), true);
+  check("cancelsMessagePadding: two-value shorthand (left is the second)",
+    cancels(".sheet-rolltemplate-x div { margin: -5px -45px }", "x"), true);
+  check("cancelsMessagePadding: in a selector list, inside @media",
+    cancels("@media (min-width: 1px) { .a, .sheet-rolltemplate-x .b { margin: 0 0 0 -40px } }", "x"), true);
+  check("cancelsMessagePadding: Imperium Maledictum (width: 100%, margins 0 / 5px) doesn't",
+    cancels(".sheet-rolltemplate-imtest, .sheet-rolltemplate-imbasic { width: 100%; } .sheet-rolltemplate-imtest .sheet-container h1 { margin: 0; padding: 0 5px; } .sheet-rolltemplate-imtest .sheet-container *:first-child { margin-top: 5px; }", "imtest"), false);
+  check("cancelsMessagePadding: a negative margin that isn't left (margin-top, the bottom of a shorthand) doesn't",
+    cancels(".sheet-rolltemplate-x a { margin-top: -5px } .sheet-rolltemplate-x b { margin: 0 0 -4px 0 }", "x"), false);
+  check("cancelsMessagePadding: another template's rule, or one whose name only starts the same, doesn't",
+    cancels(".sheet-rolltemplate-other .h { margin-left: -45px } .sheet-rolltemplate-x-big .h { margin-left: -45px }", "x"), false);
+  check("cancelsMessagePadding: no CSS", cancels(null, "x"), false);
+}
 
 // Roll20's row context: inside a repeating row's change/clicked handler,
 // "repeating_<section>_<field>" (no row id) means that row. Imperium

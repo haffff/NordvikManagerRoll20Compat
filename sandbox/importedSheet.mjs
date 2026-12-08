@@ -139,7 +139,9 @@ window.__sandboxProps['roll20compat_content_id'] = ${JSON.stringify(CONTENT_ID)}
 const __originalGlobal = window.CardAPI.Resources.Global;
 window.CardAPI.Resources.Global = Object.assign({}, __originalGlobal, {
   Read: async (key) =>
-    key === ${JSON.stringify(`roll20compat_sheet_${CONTENT_ID}`)} ? ${JSON.stringify(JSON.stringify(payload))} : __originalGlobal.Read(key),
+    key === ${JSON.stringify(`roll20compat_sheet_${CONTENT_ID}`)} ? ${JSON.stringify(JSON.stringify(payload))}
+    : key === ${JSON.stringify(`roll20compat_rtcss_${CONTENT_ID}`)} ? ${JSON.stringify(payload.rollTemplateCss ?? null)}
+    : __originalGlobal.Read(key),
 });
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => window.dispatchEvent(new Event('cardapi:ready')), 0);

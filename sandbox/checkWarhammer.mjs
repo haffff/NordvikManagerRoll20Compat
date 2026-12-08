@@ -43,6 +43,25 @@ async function main() {
     counts
   );
 
+  // Pictos icons: the skill display toggles and the settings tab ("y", text in
+  // Pictos) and the repeating sections' add/edit buttons ("&" / "p", drawn by
+  // ::before content). The sheet's CSS loads after the runtime starts, so these
+  // only work if the fallback looks again once it has.
+  const icons = await frame.evaluate(() => {
+    const before = (el) => el && { attr: el.getAttribute("data-r20c-pictos-before"), content: getComputedStyle(el, "::before").content };
+    return {
+      toggle: document.querySelector(".sheet-wfrp-displaytoggle__span")?.textContent,
+      settings: document.querySelector(".sheet-wfrp-navigation__item--settings span")?.textContent,
+      add: before(document.querySelector("button.repcontrol_add")),
+      edit: before(document.querySelector("button.repcontrol_edit")),
+    };
+  });
+  check(
+    "Pictos icons show as symbols: the skill toggles and the settings tab (y → ⚙), the repeating sections' add (::before & → +) and edit (::before p → ✎)",
+    icons.toggle === "⚙" && icons.settings === "⚙" && icons.add?.content === '"+"' && icons.edit?.content === '"✎"',
+    icons
+  );
+
   // A change listener sees Roll20's eventInfo fields.
   await frame.evaluate(() => on("change:species", (e) => (window.__speciesEvent = e)));
   await frame.selectOption('select[name="attr_species"]', { index: 1 });

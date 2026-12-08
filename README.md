@@ -47,7 +47,7 @@ The template's key is `roll20compat_<Key>`, so give the same sheet the same Key 
   - Target numbers (`5d6>4`) become success counting.
   - `k`/`d` become `kh`/`dl`.
   - Rerolls (`r`, `ro`), failure counting (`f`) and sorting are passed through unchanged.
-- **Roll20's Pictos icon font isn't available** (it's commercial). Its common icons are shown as similar Unicode symbols instead (check mark, plus, gear, info, pencil, …); less common ones show as the plain letter the sheet wrote. Icons a sheet draws through CSS (`::before`/`::after`) aren't reached that way; a per-sheet CSS patch can swap those, `patches/bladesinthedark.css` is an example.
+- **Roll20's Pictos icon font isn't available** (it's commercial). Its common icons are shown as similar Unicode symbols instead (check mark, plus, gear, info, pencil, …); less common ones show as the plain letter the sheet wrote. Icons a sheet draws through CSS (`::before`/`::after` with a Pictos `content`, like WFRP 4e's add and edit buttons) are swapped too. A per-sheet CSS patch can still draw an icon differently; `patches/bladesinthedark.css` is an example.
 - **Sheets imported before roll templates were stored** use Roll20's default template until you re-import them.
 - **Images from Roll20's storage need your OK.** Many sheets load their artwork (logos, backgrounds, borders) from `https://s3.amazonaws.com/files.d20.io/...`. Cards may only load from the hosts on the server's list, so add `https://s3.amazonaws.com` under Application Settings → Server → **Card sandbox** to see them (players see it after they reload the game). The same goes for any other image host a sheet uses: the GM is told when a card was blocked from one.
 

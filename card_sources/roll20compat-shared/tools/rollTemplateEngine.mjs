@@ -460,15 +460,42 @@ function fillTranslations(html, translate) {
 }
 
 // Roll20's chat gives every message `padding: 5px 5px 4px 45px` (the left
-// 45px is the avatar's), and sheet templates are written to cancel exactly
-// that: Blades in the Dark's .sheet-holder has margin: 0 -5px -4px -45px,
-// the corpus's most common convention. The platform's chat has no such box,
-// so without it those templates shift 45px left and are clipped. The padding
-// is inline because the template CSS is stored per import — this way sheets
+// 45px is the avatar's), and many sheet templates are written to cancel
+// exactly that: Blades in the Dark's .sheet-holder has margin: 0 -5px -4px
+// -45px, the corpus's most common convention. The platform's chat has no such
+// box, so without it those templates shift 45px left and are clipped. Others
+// (Imperium Maledictum: width 100%, no margins) just sit inside it, and there
+// the padding is only a white frame around the message: they get the box
+// without it (`padded: false`, see cancelsMessagePadding). The padding is
+// inline because the template CSS is stored per import — this way sheets
 // imported earlier get it too.
 /** A sheet's own roll template inside Roll20's chat message box. */
-export function wrapInRoll20Message(html) {
-  return `<div class="textchatcontainer"><div class="message rollresult" style="padding:5px 5px 4px 45px">${html}</div></div>`;
+export function wrapInRoll20Message(html, { padded = true } = {}) {
+  const padding = padded ? "5px 5px 4px 45px" : "0";
+  return `<div class="textchatcontainer"><div class="message rollresult" style="padding:${padding}">${html}</div></div>`;
+}
+
+const CSS_RULE_RE = /([^{}]+)\{([^{}]*)\}/g;
+const MARGIN_RE = /(?:^|[;\s])margin(-left)?\s*:\s*([^;!]+)/gi;
+
+/**
+ * Whether the template NAME's CSS pulls something left with a negative margin
+ * (`margin-left: -45px`, or the left value of a `margin` shorthand), as
+ * templates written to cancel Roll20's message padding do. Such a template
+ * needs that padding; others are better without it.
+ */
+export function cancelsMessagePadding(css, name) {
+  const escaped = String(name ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const ownClass = new RegExp(`\\.sheet-rolltemplate-${escaped}(?![\\w-])`);
+  for (const [, prelude, body] of String(css ?? "").matchAll(CSS_RULE_RE)) {
+    if (!ownClass.test(prelude)) continue;
+    for (const [, leftOnly, value] of body.matchAll(MARGIN_RE)) {
+      const parts = value.trim().split(/\s+/);
+      const left = leftOnly ? parts[0] : parts[3] ?? parts[1] ?? parts[0];
+      if (/^-\s*\d*\.?\d/.test(left ?? "")) return true;
+    }
+  }
+  return false;
 }
 
 /** A roll message with no template: its text with inline rolls, like a Roll20 chat line. */

@@ -21,6 +21,8 @@ The addon is listed in the NordvikManager addon registry as **Roll20 Compatibili
 
 The sheet becomes a new **Template**, owned by the GM, and you create character cards from it like any other template. Improvements to this addon's runtime reach already-imported sheets automatically. There's no need to import them again.
 
+The template's key is `roll20compat_<Key>`, so give the same sheet the same Key in every game: cards made from it keep that key, and a card exported to another game finds the sheet there. Importing a sheet twice in one game gives the second template `roll20compat_<Key>_2`. Sheets imported before 0.1.3 have no key: set it in the template's settings (Key), and the cards made from it pick it up.
+
 ## What works
 
 - Every `attr_*` field is stored as a property on the card, and changes sync to everyone viewing it.

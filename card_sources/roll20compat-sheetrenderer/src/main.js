@@ -8,6 +8,7 @@ import * as RollTemplateEngine from "../../roll20compat-shared/tools/rollTemplat
 // clone. Both cases read the SAME property/resource pair, so this one shell
 // is all either card type ever needs.
 const CONTENT_ID_PROPERTY = "roll20compat_content_id";
+const TEMPLATE_ID_PROPERTY = "template_id";
 
 function showMessage(text) {
   document.body.innerHTML =
@@ -17,25 +18,38 @@ function showMessage(text) {
 async function run(Api) {
   showMessage("Loading…");
 
-  let contentId;
+  // Where the sheet is: under the id of the card's own template first (its
+  // "template_id", which the app keeps pointing at the template in THIS game,
+  // also after the card was exported and imported elsewhere, where the template
+  // is found again by its key, or after the GM picked another template), else
+  // under the content id copied from the template when the card was made.
+  let candidates;
   try {
-    const prop = await Api.Properties.Get(CONTENT_ID_PROPERTY);
-    contentId = prop?.value;
+    const props = await Api.Properties.GetMany([TEMPLATE_ID_PROPERTY, CONTENT_ID_PROPERTY]);
+    const value = (name) => props?.find?.((p) => p?.name === name)?.value;
+    candidates = [...new Set([value(TEMPLATE_ID_PROPERTY), value(CONTENT_ID_PROPERTY)].filter(Boolean))];
   } catch (e) {
     showMessage("Error reading this card's properties: " + (e?.message ?? e));
     return;
   }
 
-  if (!contentId) {
+  if (candidates.length === 0) {
     // Only reachable by opening the raw seed Template directly, or a
     // successfully-created Template whose content upload never completed.
     showMessage("No sheet content yet — import a sheet via the \"Roll20 Sheet Importer\" view.");
     return;
   }
 
-  let raw;
+  let raw = null;
+  let contentId = null;
   try {
-    raw = await Api.Resources.Global.Read("roll20compat_sheet_" + contentId);
+    for (const id of candidates) {
+      raw = await Api.Resources.Global.Read("roll20compat_sheet_" + id);
+      if (raw) {
+        contentId = id;
+        break;
+      }
+    }
   } catch (e) {
     showMessage("Error reading the stored sheet content: " + (e?.message ?? e));
     return;

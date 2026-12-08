@@ -193,7 +193,8 @@ async function main() {
   check(
     "the posted roll is the sheet's own imtest template with server-filled roll placeholders, the script's computed text and the template CSS key",
     !!finished &&
-      finished.html.includes('style="padding:5px 5px 4px 45px"><div class="sheet-rolltemplate-imtest">') &&
+      // in Roll20's message box without its padding: imtest doesn't cancel it (width 100%, no negative margin)
+      finished.html.includes('style="padding:0"><div class="sheet-rolltemplate-imtest">') &&
       finished.html.includes("data-roll-key=") &&
       finished.html.includes("Test adjusted to") &&
       finished.cssResourceKey === "roll20compat_rtcss_sandbox-imported-template",

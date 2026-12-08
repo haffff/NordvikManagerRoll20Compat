@@ -226,6 +226,23 @@
     const engine = () => global.Roll20Compat?.RollTemplateEngine;
     const sheetInfo = () => global.Roll20Compat?.SheetInfo ?? {};
     const canRollMessages = () => !!(engine() && cardApi.Rolls);
+    // The sheet's roll-template CSS (the same resource the chat styles the
+    // message with), read once: it tells which templates cancel Roll20's
+    // message padding (RollTemplateEngine.cancelsMessagePadding). null when
+    // it can't be read: then every template keeps the padding, as before.
+    let templateCssRead = null;
+    const templateCss = () => {
+      if (!templateCssRead) {
+        const key = sheetInfo().rollTemplateCssKey;
+        templateCssRead = !key || !cardApi.Resources?.Global?.Read
+          ? Promise.resolve(null)
+          : Promise.resolve(cardApi.Resources.Global.Read(key))
+              .then((value) => (value && typeof value.text === "function" ? value.text() : value))
+              .then((value) => (typeof value === "string" ? value : null))
+              .catch(() => null);
+      }
+      return templateCssRead;
+    };
     const translate = (key) => {
       const value = typeof global.getTranslationByKey === "function" ? global.getTranslationByKey(key) : null;
       return value || key;
@@ -312,9 +329,14 @@
           computed: computed ?? {},
           translate,
         });
-        // Only the sheet's own templates assume Roll20's message padding;
-        // the built-in default template doesn't need it.
-        if (own) html = E.wrapInRoll20Message(html);
+        // Only the sheet's own templates go in Roll20's message box (the
+        // built-in default template doesn't need it), and only those written
+        // to cancel its padding get the padding.
+        if (own) {
+          const css = await templateCss();
+          const padded = css == null || !E.cancelsMessagePadding ? true : E.cancelsMessagePadding(css, template);
+          html = E.wrapInRoll20Message(html, { padded });
+        }
       } else {
         html = E.renderPlainRollMessage(prepared.extracted.text, translate, prepared.rolls);
       }
